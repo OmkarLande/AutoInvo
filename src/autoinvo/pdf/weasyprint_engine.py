@@ -22,6 +22,23 @@ from autoinvo.pdf.exceptions import PdfGenerationError
 
 logger = logging.getLogger(__name__)
 
+
+def _build_url_fetcher(timeout: int):
+    """Returns a URL fetcher that aborts rendering when an asset fails or times out."""
+    try:
+        from weasyprint.urls import URLFetcher  # WeasyPrint >= 68
+    except ImportError:
+        from weasyprint import default_url_fetcher
+
+        def fetcher(url, **kwargs):
+            try:
+                return default_url_fetcher(url, timeout=timeout, **kwargs)
+            except Exception as e:
+                raise FatalURLFetchingError(f"URL fetching failed or timed out: {e}") from e
+
+        return fetcher
+    return URLFetcher(timeout=timeout, fail_on_errors=True)
+
 class WeasyPrintEngine(PdfEngine):
     """PDF generation engine implementation using WeasyPrint.
 
@@ -61,16 +78,7 @@ class WeasyPrintEngine(PdfEngine):
 
             # HTML input compiled entirely in memory.
             # Passing base_url allows resolving local/remote assets like images and stylesheets.
-            url_fetcher = None
-            if opts.timeout is not None:
-                from weasyprint import default_url_fetcher
-                from weasyprint.urls import FatalURLFetchingError
-                def custom_fetcher(url, timeout=opts.timeout, **kwargs):
-                    try:
-                        return default_url_fetcher(url, timeout=timeout, **kwargs)
-                    except Exception as e:
-                        raise FatalURLFetchingError(f"URL fetching failed or timed out: {e}") from e
-                url_fetcher = custom_fetcher
+            url_fetcher = _build_url_fetcher(opts.timeout) if opts.timeout is not None else None
 
             html_doc = HTML(string=html, base_url=opts.base_url, url_fetcher=url_fetcher)
             css_doc = CSS(string=css_string)
@@ -80,7 +88,7 @@ class WeasyPrintEngine(PdfEngine):
             if not pdf_bytes:
                 raise ValueError("WeasyPrint returned empty PDF bytes.")
             return pdf_bytes
-        except Exception as e:
+        except (Exception, FatalURLFetchingError) as e:  # FatalURLFetchingError is a BaseException
             logger.error("Failed to generate PDF with WeasyPrint: %s", str(e), exc_info=True)
             raise PdfGenerationError(
                 message=f"WeasyPrint engine failed to generate PDF: {str(e)}",

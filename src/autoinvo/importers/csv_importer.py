@@ -8,6 +8,7 @@ from typing import BinaryIO
 from autoinvo.importers.contracts import DataImporter, ImportSource
 from autoinvo.importers.models import ImportResult, CsvImportOptions
 from autoinvo.importers.exceptions import ImportError
+from autoinvo.importers.header_mapping import normalize_headers
 
 class CsvImporter(DataImporter):
     """Importer for CSV data."""
@@ -87,6 +88,13 @@ class CsvImporter(DataImporter):
             
             if len(headers) != len(set(headers)):
                 raise ImportError("CSV contains duplicate headers")
+
+            try:
+                headers = normalize_headers(
+                    headers, options.custom_header_map, use_default_aliases=options.map_headers
+                )
+            except ValueError as e:
+                raise ImportError(f"CSV contains duplicate headers: {e}") from e
                 
             rows = []
             for row in reader:

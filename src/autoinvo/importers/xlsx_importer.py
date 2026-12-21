@@ -7,6 +7,7 @@ import openpyxl
 from autoinvo.importers.contracts import DataImporter, ImportSource
 from autoinvo.importers.models import ImportResult, XlsxImportOptions
 from autoinvo.importers.exceptions import ImportError
+from autoinvo.importers.header_mapping import normalize_headers
 
 
 class XlsxImporter(DataImporter):
@@ -97,6 +98,13 @@ class XlsxImporter(DataImporter):
                 
             if len(headers) != len(set(headers)):
                 raise ImportError("Worksheet contains duplicate headers")
+
+            try:
+                headers = normalize_headers(
+                    headers, options.custom_header_map, use_default_aliases=options.map_headers
+                )
+            except ValueError as e:
+                raise ImportError(f"Worksheet contains duplicate headers: {e}") from e
                 
             rows = []
             for row in rows_iter:

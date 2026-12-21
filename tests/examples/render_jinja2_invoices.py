@@ -9,7 +9,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
 
 # Setup Jinja2 environment pointing to templates directory
-TEMPLATES_DIR = Path(__file__).resolve().parent.parent.parent / "templates"
+TEMPLATES_DIR = Path(__file__).resolve().parents[2] / "src" / "autoinvo" / "templates" / "invoices"
 env = Environment(loader=FileSystemLoader(str(TEMPLATES_DIR)))
 
 

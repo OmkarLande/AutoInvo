@@ -6,3 +6,6 @@ gtk3-runtime/
 *.exe
 *.pdf
 tmp/
+*.egg-info/
+dist/
+build/

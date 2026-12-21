@@ -7,19 +7,19 @@ The AutoInvo project includes **3 dynamic Jinja2-based invoice templates** that 
 ## Template Files
 
 ### Static HTML Templates (for reference/display)
-- `templates/minimal-invoice.html` - Basic static example
-- `templates/modern-invoice.html` - Modern static example
-- `templates/corporate-invoice.html` - Corporate static example
+- `src/autoinvo/templates/invoices/minimal-invoice.html` - Basic static example
+- `src/autoinvo/templates/invoices/modern-invoice.html` - Modern static example
+- `src/autoinvo/templates/invoices/corporate-invoice.html` - Corporate static example
 
 ### Dynamic Jinja2 Templates (for rendering)
-- `templates/minimal-invoice.jinja2` - Minimal design with Jinja2 variables
-- `templates/modern-invoice.jinja2` - Modern design with Jinja2 variables
-- `templates/corporate-invoice.jinja2` - Corporate design with Jinja2 variables
+- `src/autoinvo/templates/invoices/minimal-invoice.jinja2` - Minimal design with Jinja2 variables
+- `src/autoinvo/templates/invoices/modern-invoice.jinja2` - Modern design with Jinja2 variables
+- `src/autoinvo/templates/invoices/corporate-invoice.jinja2` - Corporate design with Jinja2 variables
 
 ### External Stylesheets
-- `templates/styles/minimal.css` - Minimal template styles
-- `templates/styles/modern.css` - Modern template styles
-- `templates/styles/corporate.css` - Corporate template styles
+- `src/autoinvo/templates/invoices/styles/minimal.css` - Minimal template styles
+- `src/autoinvo/templates/invoices/styles/modern.css` - Modern template styles
+- `src/autoinvo/templates/invoices/styles/corporate.css` - Corporate template styles
 
 ## Template Variables
 
@@ -399,8 +399,8 @@ Common issues and solutions:
 
 ## Related Files
 
-- `templates/minimal-invoice.jinja2` - Template source
-- `templates/styles/minimal.css` - Associated stylesheet
+- `src/autoinvo/templates/invoices/minimal-invoice.jinja2` - Template source
+- `src/autoinvo/templates/invoices/styles/minimal.css` - Associated stylesheet
 - `tests/test_jinja2_templates.py` - Test suite
 - `tests/examples/render_jinja2_invoices.py` - Usage examples
 
