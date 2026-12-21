@@ -6,14 +6,13 @@ from typing import BinaryIO
 
 from autoinvo.importers.models import ImportResult
 
-# Type alias for supported source types
 ImportSource = Path | str | bytes | BinaryIO
 
 class DataImporter(ABC):
     """Abstract base class defining the contract for all data importers."""
 
     @abstractmethod
-    def parse(self, source: ImportSource, options: any = None) -> ImportResult:
+    def parse(self, source: ImportSource, options: object | None = None) -> ImportResult:
         """Parses the given source into an ImportResult.
 
         Args:
@@ -25,6 +24,6 @@ class DataImporter(ABC):
             An ImportResult containing the standardized parsed data.
             
         Raises:
-            ImportError: If parsing fails, validation fails, or input is invalid.
+            DataImportError: If parsing fails, validation fails, or input is invalid.
         """
         ...

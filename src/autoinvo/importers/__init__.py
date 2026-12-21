@@ -1,7 +1,7 @@
 """Data Import Engine module."""
 
 from autoinvo.importers.contracts import DataImporter, ImportSource
-from autoinvo.importers.exceptions import DataImportError, ImportError
+from autoinvo.importers.exceptions import DataImportError
 from autoinvo.importers.header_mapping import HeaderMapping, normalize_headers
 from autoinvo.importers.models import ImportResult, CsvImportOptions, XlsxImportOptions, ImportRow
 from autoinvo.importers.service import ImportService
@@ -12,7 +12,6 @@ __all__ = [
     "DataImporter",
     "ImportSource",
     "DataImportError",
-    "ImportError",
     "HeaderMapping",
     "normalize_headers",
     "ImportResult",

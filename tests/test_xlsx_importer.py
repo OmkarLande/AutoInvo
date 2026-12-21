@@ -8,7 +8,7 @@ from pathlib import Path
 import openpyxl
 from autoinvo.importers.xlsx_importer import XlsxImporter
 from autoinvo.importers.models import XlsxImportOptions
-from autoinvo.importers.exceptions import ImportError
+from autoinvo.importers.exceptions import DataImportError
 
 @pytest.fixture
 def importer() -> XlsxImporter:
@@ -56,7 +56,7 @@ def test_empty_file_invalid_workbook(importer: XlsxImporter, tmp_path: Path):
     path = tmp_path / "empty.xlsx"
     path.write_bytes(b"")
     
-    with pytest.raises(ImportError, match="Invalid or empty"):
+    with pytest.raises(DataImportError, match="Invalid or empty"):
         importer.parse(path)
         
 def test_hidden_sheet(importer: XlsxImporter, tmp_path: Path):
@@ -125,7 +125,7 @@ def test_duplicate_headers(importer: XlsxImporter, tmp_path: Path):
     path = tmp_path / "dup.xlsx"
     wb.save(path)
     
-    with pytest.raises(ImportError, match="duplicate"):
+    with pytest.raises(DataImportError, match="duplicate"):
         importer.parse(path)
 
 def test_empty_headers(importer: XlsxImporter, tmp_path: Path):
@@ -136,7 +136,7 @@ def test_empty_headers(importer: XlsxImporter, tmp_path: Path):
     path = tmp_path / "empty.xlsx"
     wb.save(path)
     
-    with pytest.raises(ImportError, match="empty headers"):
+    with pytest.raises(DataImportError, match="empty headers"):
         importer.parse(path)
         
 def test_missing_sheet(importer: XlsxImporter, tmp_path: Path):
@@ -147,11 +147,11 @@ def test_missing_sheet(importer: XlsxImporter, tmp_path: Path):
     path = tmp_path / "missing.xlsx"
     wb.save(path)
     
-    with pytest.raises(ImportError, match="Sheet not found"):
+    with pytest.raises(DataImportError, match="Sheet not found"):
         importer.parse(path, XlsxImportOptions(sheet_name="Nonexistent"))
         
 def test_invalid_path(importer: XlsxImporter):
-    with pytest.raises(ImportError):
+    with pytest.raises(DataImportError):
         importer.parse("")
 
 def test_bytes_input(importer: XlsxImporter, tmp_path: Path):

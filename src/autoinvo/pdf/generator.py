@@ -45,10 +45,8 @@ class PdfGenerator:
         try:
             pdf_bytes = self.engine.generate(html, opts)
         except PdfGenerationError:
-            # Propagate our own errors directly
             raise
         except Exception as e:
-            # Wrap any unhandled errors from the engine implementation layer
             raise PdfGenerationError(
                 f"Unexpected error during PDF generation: {str(e)}",
                 original_exception=e
@@ -56,9 +54,6 @@ class PdfGenerator:
 
         if not isinstance(pdf_bytes, bytes) or not pdf_bytes.startswith(b"%PDF"):
             error = ValueError("PDF engine returned an invalid or empty PDF document.")
-            raise PdfGenerationError(
-                str(error),
-                original_exception=error
-            ) from error
+            raise PdfGenerationError(str(error), original_exception=error) from error
 
         return pdf_bytes

@@ -3,7 +3,7 @@
 from autoinvo.exceptions import AutoInvoError
 from autoinvo.core.autoinvo import AutoInvo
 from autoinvo.importers.contracts import DataImporter
-from autoinvo.importers.exceptions import DataImportError, ImportError  # ImportError: deprecated alias
+from autoinvo.importers.exceptions import DataImportError
 from autoinvo.importers.header_mapping import HeaderMapping, normalize_headers
 from autoinvo.importers.models import CsvImportOptions, ImportResult, XlsxImportOptions
 from autoinvo.pdf.contracts import PdfEngine
