@@ -1,13 +1,18 @@
 # Veronica pipeline (veronica.ogom.in). This is a library: nothing is deployed.
-# Test runs on every push. Publish uploads to PyPI only when the version in pyproject.toml is new,
-# so pushes without a version bump publish nothing. PYPI_TOKEN is a PyPI API token for this project.
+# Build packages the library, Test runs the test suite, Publish uploads the built package to PyPI only
+# when its version is not on PyPI yet, so pushes without a version bump publish nothing.
+# PYPI_TOKEN is a PyPI API token for this project.
 secrets: [PYPI_TOKEN]
+test:
+  image: python:3.12-slim
+  command: apt-get update && apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 && pip install -e ".[test]" && pytest
 stages:
-  - name: Test
+  - name: Build package
     image: python:3.12-slim
-    run: apt-get update && apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 && pip install -e ".[test]" && pytest
-    timeout: 10m
+    run: rm -rf dist && pip install build twine && python -m build && twine check dist/*
+    timeout: 5m
+  - test
   - name: Publish
     image: python:3.12-slim
-    run: pip install build twine && python -m build && TWINE_USERNAME=__token__ TWINE_PASSWORD="$PYPI_TOKEN" twine upload --skip-existing dist/*
+    run: pip install twine && TWINE_USERNAME=__token__ TWINE_PASSWORD="$PYPI_TOKEN" twine upload --skip-existing dist/*
     timeout: 5m
