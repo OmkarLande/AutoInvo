@@ -13,7 +13,9 @@ class PdfOptions:
         margin_right: Right margin with CSS units. Defaults to '10mm'.
         margin_bottom: Bottom margin with CSS units. Defaults to '10mm'.
         margin_left: Left margin with CSS units. Defaults to '10mm'.
-        base_url: Optional base URL or file path used to resolve relative resources (images, stylesheets). Defaults to None.
+        base_url: Base URL or file URI used to resolve relative images and stylesheets. Defaults to None.
+        timeout: Seconds to wait for each remote asset. When set, a failed or slow asset raises
+            PdfGenerationError instead of being skipped. Defaults to None.
     """
     page_size: str = "A4"
     landscape: bool = False
