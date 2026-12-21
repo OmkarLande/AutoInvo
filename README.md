@@ -257,8 +257,8 @@ The [veronica.yml](veronica.yml) pipeline runs the tests on Veronica.
 1. Update `version` in `pyproject.toml`, `__version__` in `src/autoinvo/__init__.py` and
    [CHANGELOG.md](CHANGELOG.md).
 2. Build and check: `python -m build` then `twine check dist/*`.
-3. Publish: `twine upload dist/*` with a PyPI API token (username `__token__`), or push a `v*` tag and
-   let [.github/workflows/publish.yml](.github/workflows/publish.yml) publish through PyPI trusted publishing.
+3. Publish: `twine upload dist/*`, using a PyPI API token (username `__token__`).
+4. Tag the release: `git tag v0.1.0 && git push origin v0.1.0`.
 
 ## Authors
 

@@ -1,5 +1,5 @@
 # Veronica pipeline (veronica.ogom.in). This is a library: nothing is deployed, the pipeline only
-# runs the tests. Publishing to PyPI is done by .github/workflows/publish.yml on a v* tag.
+# runs the tests. Publishing to PyPI is manual (see Releasing in README.md).
 stages:
   - name: Test
     image: python:3.12-slim
