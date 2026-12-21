@@ -57,7 +57,7 @@ class HTMLValidator(HTMLParser):
 
 
 # Template paths
-TEMPLATES_DIR = Path(__file__).parent.parent / "templates"
+TEMPLATES_DIR = Path(__file__).parent.parent / "src" / "autoinvo" / "templates" / "invoices"
 STYLES_DIR = TEMPLATES_DIR / "styles"
 
 MINIMAL_HTML = TEMPLATES_DIR / "minimal-invoice.html"

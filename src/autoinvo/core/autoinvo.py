@@ -1,5 +1,6 @@
 """Facade module for autoinvo package."""
 
+from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from autoinvo.importers.contracts import ImportSource
@@ -56,10 +57,29 @@ class AutoInvo:
         pdf_options: PdfOptions | None = None,
         template_options: TemplateRenderOptions | None = None,
     ) -> bytes:
-        """Render an invoice template and generate a PDF."""
+        """Render an invoice template and generate a PDF.
+
+        Args:
+            template_name: "minimal", "modern", "corporate", or a template file name
+                inside ``template_options.template_dir``.
+            data: Template variables (company, invoice, client, shipping, items, totals, ...).
+            pdf_options: Optional PDF layout options.
+            template_options: Optional template directory / strict-variable settings.
+
+        Raises:
+            TemplateRenderError: If the template is missing or fails to render.
+            PdfGenerationError: If PDF generation fails.
+        """
         html = self._template_renderer.render(
             template_name=template_name,
             data=data,
             options=template_options,
         )
-        return self.generate_pdf(html, pdf_options)
+        opts = pdf_options or PdfOptions()
+        if opts.base_url is None:
+            # Resolve the template's relative stylesheet links (e.g. styles/minimal.css).
+            base = template_options.base_url if template_options else None
+            if base is None and isinstance(self._template_renderer, JinjaTemplateRenderer):
+                base = self._template_renderer.template_dir(template_options).as_uri() + "/"
+            opts = replace(opts, base_url=base)
+        return self.generate_pdf(html, opts)

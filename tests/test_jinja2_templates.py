@@ -24,7 +24,7 @@ except ImportError:
 
 
 # Template paths
-TEMPLATES_DIR = Path(__file__).parent.parent / "templates"
+TEMPLATES_DIR = Path(__file__).parent.parent / "src" / "autoinvo" / "templates" / "invoices"
 JINJA2_MINIMAL = TEMPLATES_DIR / "minimal-invoice.jinja2"
 JINJA2_MODERN = TEMPLATES_DIR / "modern-invoice.jinja2"
 JINJA2_CORPORATE = TEMPLATES_DIR / "corporate-invoice.jinja2"
