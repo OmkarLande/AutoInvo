@@ -1,11 +1,22 @@
 # AutoInvo
 
-Automated invoice generation for Python: import line items from CSV/XLSX, map any column names to
-standard keys, render one of three print-ready invoice templates with Jinja2, and get the PDF back
-as bytes, all in memory.
+Invoice generation for Python. Import line items from CSV or Excel, map any column names to standard
+keys, fill one of three print-ready invoice templates, and get the PDF back as bytes. Everything runs
+in memory.
 
-> Status: **0.1.0 (alpha)**. Saving to disk and SMTP delivery are planned for 1.2.0.
-> JavaScript/TypeScript version: [AutoInvo.js](https://github.com/OmkarLande/AutoInvo.js).
+> **Status: 0.1.0 (alpha).** Saving to disk and email delivery are planned for 1.2.0.
+> Using Node.js? See [AutoInvo.js](https://github.com/OmkarLande/AutoInvo.js).
+
+- [Install](#install)
+- [Quick start](#quick-start)
+- [Importing data](#importing-data)
+- [Column mapping](#column-mapping)
+- [Templates](#templates)
+- [PDF options](#pdf-options)
+- [Errors](#errors)
+- [Extending](#extending)
+- [Security](#security)
+- [Development](#development)
 
 ## Install
 
@@ -13,10 +24,15 @@ as bytes, all in memory.
 pip install autoinvo
 ```
 
-AutoInvo renders PDFs with [WeasyPrint](https://weasyprint.org), which needs the Pango/GTK libraries
-on your system. See WeasyPrint's
-[installation guide](https://doc.courtbouillon.org/weasyprint/stable/first_steps.html#installation)
-(on Windows, install the GTK3 runtime; on Debian/Ubuntu, `apt install libpango-1.0-0 libpangoft2-1.0-0`).
+Python 3.10 or newer. PDFs are rendered by [WeasyPrint](https://weasyprint.org), which needs the
+Pango libraries on your system:
+
+- **Debian/Ubuntu:** `sudo apt install libpango-1.0-0 libpangoft2-1.0-0`
+- **macOS:** `brew install pango`
+- **Windows:** install the [GTK3 runtime](https://github.com/tschoonj/GTK-for-Windows-Runtime-Environment-Installer/releases)
+
+See WeasyPrint's [installation guide](https://doc.courtbouillon.org/weasyprint/stable/first_steps.html#installation)
+if the import fails.
 
 ## Quick start
 
@@ -25,130 +41,230 @@ from autoinvo import AutoInvo
 
 autoinvo = AutoInvo()
 
-# 1. Import line items. Headers like "Item", "Qty", "Rate" become description/quantity/unit_price.
-items = autoinvo.import_csv("items.csv").rows   # or import_xlsx("items.xlsx")
-
-# 2. Render a built-in template ("minimal", "modern" or "corporate") straight to PDF bytes.
-pdf_bytes = autoinvo.generate_invoice("modern", {
-    "company": {"name": "ACME Corp", "address": "1 Main St", "city": "Austin", "state": "TX",
-                "zip": "78701", "email": "billing@acme.com", "phone": "(512) 555-0100"},
-    "invoice": {"number": "INV-001", "date": "2026-12-01", "due_date": "2026-12-31"},
-    "client": {"name": "Jane Doe", "company": "Sunrise Tech", "email": "jane@sunrise.io"},
+pdf = autoinvo.generate_invoice("modern", {
+    "company":  {"name": "ACME Corp", "email": "billing@acme.example", "phone": "(512) 555-0100"},
+    "invoice":  {"number": "INV-0001", "date": "2026-12-01", "due_date": "2026-12-31"},
+    "client":   {"name": "Jane Doe", "company": "Sunrise Tech", "email": "jane@sunrise.example"},
     "shipping": {},
-    "items": [{"description": "Consulting", "quantity": 10, "unit_price": 120.0}],
-    "totals": {"subtotal": 1200.0, "tax": 120.0, "total": 1320.0},
+    "items":    [{"description": "Consulting", "quantity": 10, "unit_price": 120.0}],
+    "totals":   {"subtotal": 1200.0, "tax": 120.0, "total": 1320.0},
     "tax_rate": 0.10,
 })
 
 with open("invoice.pdf", "wb") as f:
-    f.write(pdf_bytes)
+    f.write(pdf)
 ```
 
-Imported values are strings (CSV) or cell values (XLSX). Convert numbers before passing them to a
-template that formats them (e.g. `float(row["unit_price"])`).
+A complete script that reads items from a CSV is in [examples/generate_invoice.py](examples/generate_invoice.py).
 
-The full list of template variables is in [JINJA2_TEMPLATES.md](JINJA2_TEMPLATES.md).
+## Importing data
 
-## API
+```python
+result = autoinvo.import_csv("items.csv")     # path, str path, bytes or a binary file object
+result = autoinvo.import_xlsx("items.xlsx")   # same sources
 
-### `AutoInvo(engine=None, import_service=None, template_renderer=None)`
+result.headers    # ['description', 'quantity', 'unit_price']
+result.rows       # [{'description': 'Web design', 'quantity': '1', 'unit_price': '1500'}, ...]
+result.row_count  # 3
+```
 
-| Method | Returns | Description |
+- Header cells and string values are trimmed, and blank rows are skipped.
+- Missing cells become `""`. CSV values are always strings; XLSX keeps numbers, dates and booleans.
+- Empty files, blank headers and duplicate headers raise `DataImportError`.
+
+```python
+from autoinvo import CsvImportOptions, XlsxImportOptions
+
+autoinvo.import_csv("items.csv", CsvImportOptions(delimiter=";", encoding="latin-1"))
+autoinvo.import_xlsx("book.xlsx", XlsxImportOptions(sheet_name="Items"))   # or sheet_index=1
+```
+
+| `CsvImportOptions` | Default | |
 |---|---|---|
-| `generate_invoice(template_name, data, pdf_options=None, template_options=None)` | `bytes` | Renders a template with `data` and converts it to PDF. |
-| `generate_pdf(html, options=None)` | `bytes` | Converts any HTML string to PDF. |
-| `import_csv(source, options=None)` | `ImportResult` | `source`: path, `str` path, `bytes` or binary file object. |
-| `import_xlsx(source, options=None)` | `ImportResult` | Same sources as CSV. |
+| `delimiter` | `","` | |
+| `encoding` | `"utf-8"` | A UTF-8 BOM is handled automatically. |
+| `quotechar` | `'"'` | |
+| `custom_header_map` | `None` | See [column mapping](#column-mapping). |
+| `map_headers` | `True` | |
 
-`ImportResult` has `headers`, `rows` (list of dicts), `row_count` and `source_type`.
+| `XlsxImportOptions` | Default | |
+|---|---|---|
+| `sheet_index` | `0` | |
+| `sheet_name` | `None` | Wins over `sheet_index`. |
+| `custom_header_map` | `None` | |
+| `map_headers` | `True` | |
 
-### Options
+## Column mapping
 
-```python
-from autoinvo import PdfOptions, CsvImportOptions, XlsxImportOptions, TemplateRenderOptions
+Spreadsheets name their columns in many ways. On import, AutoInvo maps common names to fixed keys,
+ignoring case, spaces, `_`, `-`, `.` and punctuation:
 
-PdfOptions(page_size="A4", landscape=False, margin_top="10mm", margin_right="10mm",
-           margin_bottom="10mm", margin_left="10mm", base_url=None, timeout=None)
+| Key | Matches (examples) |
+|---|---|
+| `description` | Item, Product, Service, Line Item |
+| `quantity` | Qty, Count |
+| `unit_price` | Price, Rate, Unit Cost |
+| `amount` | Line Total, Line Amount |
+| `subtotal`, `tax`, `total` | Sub-total, VAT, Grand Total, Amount Due |
+| `invoice_number`, `invoice_date`, `due_date`, `po_number` | Invoice #, Issue Date, PO |
+| `company_*`, `client_*`, `shipping_*` | Vendor Name, Bill To, Customer Email, Ship To Address |
 
-CsvImportOptions(delimiter=",", encoding="utf-8", quotechar='"',
-                 custom_header_map=None, map_headers=True)
-
-XlsxImportOptions(sheet_index=0, sheet_name=None, custom_header_map=None, map_headers=True)
-
-TemplateRenderOptions(template_dir=None, base_url=None, strict_variables=False)
-```
-
-- `timeout` (seconds) applies to fetching remote images/stylesheets; a failed fetch raises `PdfGenerationError`.
-- `strict_variables=True` raises `TemplateRenderError` on any missing template variable.
-- Use your own templates with `TemplateRenderOptions(template_dir="my_templates")` and pass the file name,
-  e.g. `generate_invoice("my-invoice.jinja2", data, template_options=...)`.
-
-### Column mapping
-
-Spreadsheet headers are matched ignoring case, spaces, `_`, `-`, `.` and punctuation, and mapped to
-standard keys: `description`, `quantity`, `unit_price`, `amount`, `subtotal`, `tax`, `total`,
-`invoice_number`, `invoice_date`, `due_date`, `po_number`, `company_*`, `client_*`, `shipping_*`.
-Headers with no match are kept as they are.
+The full list is in [`header_mapping.py`](src/autoinvo/importers/header_mapping.py). Headers that match
+nothing are kept as they are.
 
 ```python
-# Your own names win over the built-in aliases.
+# Your own names win over the built-in ones.
 autoinvo.import_csv("export.csv", CsvImportOptions(custom_header_map={"SKU Title": "description"}))
 
-# Keep headers exactly as they are in the file.
+# Keep the file's headers untouched.
 autoinvo.import_csv("export.csv", CsvImportOptions(map_headers=False))
 
+# Use the mapper on its own.
 from autoinvo import normalize_headers
-normalize_headers(["Item", "Qty", "Unit Cost"])  # ['description', 'quantity', 'unit_price']
+normalize_headers(["Item", "Qty", "Unit Cost"])   # ['description', 'quantity', 'unit_price']
 ```
 
-### Errors
+If two columns map to the same key (for example "Qty" and "Quantity"), the import raises `DataImportError`.
 
-Every error AutoInvo raises inherits from `AutoInvoError`, and keeps the underlying cause in
+## Templates
+
+| Name | Look |
+|---|---|
+| `minimal` | Plain black and white, compact. |
+| `modern` | Colored header, status badge, banking details. |
+| `corporate` | Formal layout with terms, warranty and tax IDs. |
+
+Every field each template reads is listed in [docs/templates.md](docs/templates.md). Amount fields must
+be numbers (they are printed with two decimals), and AutoInvo does not calculate totals for you.
+
+To use your own Jinja2 template:
+
+```python
+from autoinvo import TemplateRenderOptions
+
+autoinvo.generate_invoice(
+    "my-invoice.jinja2",
+    data,
+    template_options=TemplateRenderOptions(template_dir="my_templates", strict_variables=True),
+)
+```
+
+To render any HTML without a template, use `autoinvo.generate_pdf(html)`.
+
+## PDF options
+
+```python
+from autoinvo import PdfOptions
+
+autoinvo.generate_invoice("minimal", data, PdfOptions(page_size="Letter", margin_top="20mm"))
+```
+
+| `PdfOptions` | Default | |
+|---|---|---|
+| `page_size` | `"A4"` | Any CSS page size: `A4`, `Letter`, `A5`, `210mm 297mm`, ... |
+| `landscape` | `False` | |
+| `margin_top`, `margin_right`, `margin_bottom`, `margin_left` | `"10mm"` | CSS lengths. |
+| `base_url` | `None` | Where relative images and stylesheets are loaded from. Set automatically for built-in templates. |
+| `timeout` | `None` | Seconds per remote asset. When set, a slow or missing asset raises `PdfGenerationError` instead of being skipped. |
+
+## Errors
+
+Every error AutoInvo raises is an `AutoInvoError`, and keeps the underlying exception in
 `original_exception`.
+
+```python
+from autoinvo import AutoInvoError
+
+try:
+    pdf = autoinvo.generate_invoice("modern", data)
+except AutoInvoError as e:
+    print(e, e.original_exception)
+```
 
 | Error | Raised when |
 |---|---|
-| `DataImportError` | A file is missing, empty, unreadable, or has blank/duplicate headers. |
-| `TemplateRenderError` | A template is not found or fails to render. |
-| `PdfGenerationError` | HTML is empty or the PDF engine fails. |
+| `DataImportError` | The file is missing, empty or unreadable, or has blank or duplicate headers. |
+| `TemplateRenderError` | The template does not exist, has a syntax error, or misses a variable in strict mode. |
+| `PdfGenerationError` | The HTML is empty, the PDF engine fails, or an asset fails while `timeout` is set. |
 
-### Custom PDF engine
+## Extending
+
+Each part can be replaced:
 
 ```python
-from autoinvo import AutoInvo, PdfEngine, PdfOptions
+from autoinvo import AutoInvo, PdfEngine, PdfOptions, TemplateRenderer
 
 class MyEngine(PdfEngine):
     def generate(self, html: str, options: PdfOptions | None = None) -> bytes:
-        ...
+        ...  # return PDF bytes
 
-AutoInvo(engine=MyEngine())
+class MyRenderer(TemplateRenderer):
+    def render(self, template_name, data, options=None) -> str:
+        ...  # return HTML
+
+AutoInvo(engine=MyEngine(), template_renderer=MyRenderer())
 ```
+
+Custom CSV/XLSX readers implement `DataImporter`:
+
+```python
+from autoinvo.importers import ImportService
+
+AutoInvo(import_service=ImportService(csv_importer=MyCsvReader()))
+```
+
+## Security
+
+- Template values are HTML-escaped, so customer data cannot inject markup into an invoice.
+- `generate_pdf(html)` renders the HTML you give it, including `<img>` and `<link>` URLs, which
+  WeasyPrint fetches (also `file://` paths). Do not pass HTML from untrusted users without sanitizing it.
+- Imported files are only read, never executed. XLSX formulas are not evaluated; their last saved
+  values are used.
+
+To report a vulnerability, contact the maintainers privately instead of opening a public issue.
 
 ## Development
 
 ```bash
-python -m venv .venv && .venv\Scripts\activate      # source .venv/bin/activate on macOS/Linux
+git clone https://github.com/OmkarLande/AutoInvo.git
+cd AutoInvo
+python -m venv .venv
+.venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
 pip install -e ".[dev]"
 pytest
 ```
 
-On Windows, a `gtk3-runtime/` folder at the repository root (git-ignored) is picked up automatically
-when running from source.
+On Windows, if WeasyPrint cannot find GTK, point it at the runtime folder:
+`set WEASYPRINT_DLL_DIRECTORIES=C:\path\to\gtk3-runtime`.
 
-## Releasing to PyPI
+Project layout:
 
-1. Bump `version` in `pyproject.toml` and `__version__` in `src/autoinvo/__init__.py`.
-2. Build and check:
-   ```bash
-   python -m build
-   twine check dist/*
-   ```
-3. Upload with a PyPI API token (username `__token__`):
-   ```bash
-   twine upload dist/*
-   ```
-   Or push a `v*` tag: [.github/workflows/publish.yml](.github/workflows/publish.yml) publishes
-   through PyPI trusted publishing once the project is linked on pypi.org.
+```
+src/autoinvo/
+  core/        AutoInvo facade
+  importers/   CSV/XLSX readers and column mapping
+  templates/   Jinja2 renderer and the built-in invoice templates
+  pdf/         PDF engine (WeasyPrint) and options
+tests/         pytest suite
+examples/      runnable example
+docs/          template reference
+```
+
+### Releasing
+
+Releases are published by the [veronica.yml](veronica.yml) pipeline on Veronica. Every push runs the
+tests; the Publish stage uploads to PyPI only when the version is not on PyPI yet.
+
+1. Update `version` in `pyproject.toml`, `__version__` in `src/autoinvo/__init__.py` and
+   [CHANGELOG.md](CHANGELOG.md).
+2. Merge to `main`. Veronica tests and publishes the new version.
+3. Tag it: `git tag v0.1.0 && git push origin v0.1.0`.
+
+One-time setup: create a PyPI API token (scoped to this project after the first release) and add it to
+the Veronica project's environment as `PYPI_TOKEN`. Never commit it.
+
+To publish by hand instead: `python -m build`, `twine check dist/*`, then `twine upload dist/*`
+(username `__token__`, password: the token).
 
 ## Authors
 

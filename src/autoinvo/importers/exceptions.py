@@ -16,6 +16,3 @@ class DataImportError(AutoInvoError):
         super().__init__(message)
         self.original_exception = original_exception
 
-
-# Backwards-compatible alias. Prefer DataImportError: this name shadows Python's built-in ImportError.
-ImportError = DataImportError

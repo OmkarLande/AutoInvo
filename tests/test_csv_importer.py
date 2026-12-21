@@ -6,7 +6,7 @@ from pathlib import Path
 
 from autoinvo.importers.csv_importer import CsvImporter
 from autoinvo.importers.models import CsvImportOptions
-from autoinvo.importers.exceptions import ImportError
+from autoinvo.importers.exceptions import DataImportError
 
 @pytest.fixture
 def importer() -> CsvImporter:
@@ -65,14 +65,14 @@ def test_duplicate_headers(importer: CsvImporter, tmp_path: Path):
     csv_file = tmp_path / "dup.csv"
     csv_file.write_text("Name,Name\nAlice,Bob\n", encoding="utf-8")
     
-    with pytest.raises(ImportError, match="duplicate"):
+    with pytest.raises(DataImportError, match="duplicate"):
         importer.parse(csv_file)
         
 def test_empty_headers(importer: CsvImporter, tmp_path: Path):
     csv_file = tmp_path / "empty_head.csv"
     csv_file.write_text(",Age\nAlice,30\n", encoding="utf-8")
     
-    with pytest.raises(ImportError, match="empty headers"):
+    with pytest.raises(DataImportError, match="empty headers"):
         importer.parse(csv_file)
         
 def test_blank_rows(importer: CsvImporter, tmp_path: Path):
@@ -86,17 +86,17 @@ def test_blank_rows(importer: CsvImporter, tmp_path: Path):
 
 def test_missing_file(importer: CsvImporter, tmp_path: Path):
     csv_file = tmp_path / "missing.csv"
-    with pytest.raises(ImportError, match="File not found"):
+    with pytest.raises(DataImportError, match="File not found"):
         importer.parse(csv_file)
 
 def test_empty_file(importer: CsvImporter, tmp_path: Path):
     csv_file = tmp_path / "empty.csv"
     csv_file.write_text("")
-    with pytest.raises(ImportError, match="empty"):
+    with pytest.raises(DataImportError, match="empty"):
         importer.parse(csv_file)
         
 def test_invalid_path(importer: CsvImporter):
-    with pytest.raises(ImportError):
+    with pytest.raises(DataImportError):
         importer.parse("")
 
 def test_bytes_input(importer: CsvImporter):

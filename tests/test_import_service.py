@@ -5,7 +5,7 @@ from unittest.mock import Mock
 from autoinvo.importers.service import ImportService
 from autoinvo.importers.contracts import DataImporter
 from autoinvo.importers.models import ImportResult, CsvImportOptions, XlsxImportOptions
-from autoinvo.importers.exceptions import ImportError
+from autoinvo.importers.exceptions import DataImportError
 
 def test_import_service_delegates_csv():
     mock_csv = Mock(spec=DataImporter)
@@ -48,7 +48,7 @@ def test_import_service_wraps_unexpected_importer_errors():
 
     service = ImportService(csv_importer=mock_csv, xlsx_importer=mock_xlsx)
 
-    with pytest.raises(ImportError, match="Unexpected error during CSV import") as exc_info:
+    with pytest.raises(DataImportError, match="Unexpected error during CSV import") as exc_info:
         service.import_csv("dummy.csv")
 
     assert exc_info.value.original_exception is original_error

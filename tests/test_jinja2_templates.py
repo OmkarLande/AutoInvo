@@ -17,10 +17,7 @@ from typing import Dict, Any
 
 import pytest
 
-try:
-    from jinja2 import Environment, FileSystemLoader, TemplateSyntaxError, UndefinedError
-except ImportError:
-    pytest.skip("Jinja2 not installed", allow_module_level=True)
+from jinja2 import Environment, FileSystemLoader, TemplateSyntaxError, UndefinedError
 
 
 # Template paths

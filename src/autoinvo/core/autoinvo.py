@@ -1,10 +1,10 @@
 """Facade module for autoinvo package."""
 
 from dataclasses import replace
-from typing import TYPE_CHECKING
 
 from autoinvo.importers.contracts import ImportSource
 from autoinvo.importers.models import CsvImportOptions, ImportResult, XlsxImportOptions
+from autoinvo.importers.service import ImportService
 from autoinvo.pdf.contracts import PdfEngine
 from autoinvo.pdf.generator import PdfGenerator
 from autoinvo.pdf.models import PdfOptions
@@ -12,42 +12,32 @@ from autoinvo.pdf.weasyprint_engine import WeasyPrintEngine
 from autoinvo.templates.contracts import TemplateData, TemplateRenderOptions, TemplateRenderer
 from autoinvo.templates.service import JinjaTemplateRenderer
 
-if TYPE_CHECKING:
-    from autoinvo.importers.service import ImportService
-
-
 class AutoInvo:
-    """Facade for the autoinvo library, serving as the main public entry point.
-
-    Coordinates document generation by orchestrating configured layout settings
-    and rendering engines.
-    """
+    """Main entry point: import data, render invoice templates and generate PDFs."""
 
     def __init__(
         self,
         engine: PdfEngine | None = None,
-        import_service: "ImportService | None" = None,
+        import_service: ImportService | None = None,
         template_renderer: TemplateRenderer | None = None,
     ) -> None:
-        """Initializes the AutoInvo facade."""
-        self._engine: PdfEngine = engine or WeasyPrintEngine()
-        self._pdf_generator = PdfGenerator(self._engine)
-
-        if import_service is None:
-            from autoinvo.importers.service import ImportService
-            self._import_service = ImportService()
-        else:
-            self._import_service = import_service
-
+        """Creates the facade. Every dependency is optional and defaults to the built-in one:
+        WeasyPrint for PDFs, CSV/XLSX importers, and the Jinja2 renderer for templates.
+        """
+        self._pdf_generator = PdfGenerator(engine or WeasyPrintEngine())
+        self._import_service = import_service or ImportService()
         self._template_renderer: TemplateRenderer = template_renderer or JinjaTemplateRenderer()
 
     def generate_pdf(self, html: str, options: PdfOptions | None = None) -> bytes:
+        """Converts an HTML string to PDF bytes. Raises PdfGenerationError on failure."""
         return self._pdf_generator.generate(html, options)
 
     def import_csv(self, source: ImportSource, options: CsvImportOptions | None = None) -> ImportResult:
+        """Reads a CSV path, bytes or binary file into rows. Raises DataImportError on failure."""
         return self._import_service.import_csv(source, options)
 
     def import_xlsx(self, source: ImportSource, options: XlsxImportOptions | None = None) -> ImportResult:
+        """Reads an XLSX path, bytes or binary file into rows. Raises DataImportError on failure."""
         return self._import_service.import_xlsx(source, options)
 
     def generate_invoice(
