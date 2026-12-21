@@ -250,15 +250,21 @@ examples/      runnable example
 docs/          template reference
 ```
 
-The [veronica.yml](veronica.yml) pipeline runs the tests on Veronica.
-
 ### Releasing
+
+Releases are published by the [veronica.yml](veronica.yml) pipeline on Veronica. Every push runs the
+tests; the Publish stage uploads to PyPI only when the version is not on PyPI yet.
 
 1. Update `version` in `pyproject.toml`, `__version__` in `src/autoinvo/__init__.py` and
    [CHANGELOG.md](CHANGELOG.md).
-2. Build and check: `python -m build` then `twine check dist/*`.
-3. Publish: `twine upload dist/*`, using a PyPI API token (username `__token__`).
-4. Tag the release: `git tag v0.1.0 && git push origin v0.1.0`.
+2. Merge to `main`. Veronica tests and publishes the new version.
+3. Tag it: `git tag v0.1.0 && git push origin v0.1.0`.
+
+One-time setup: create a PyPI API token (scoped to this project after the first release) and add it to
+the Veronica project's environment as `PYPI_TOKEN`. Never commit it.
+
+To publish by hand instead: `python -m build`, `twine check dist/*`, then `twine upload dist/*`
+(username `__token__`, password: the token).
 
 ## Authors
 
