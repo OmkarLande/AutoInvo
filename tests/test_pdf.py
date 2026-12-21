@@ -223,16 +223,18 @@ def test_strict_timeout_enforcement() -> None:
     # HTML template referencing a slow loading external resource
     html = '<html><body><img src="http://example.com/slow_loading_image.jpg"></body></html>'
     
-    def mock_fetcher(url, timeout=None, **kwargs):
-        if timeout == 1:
-            raise TimeoutError("Simulated network timeout")
-        raise ValueError(f"Unexpected timeout: {timeout}")
-        
-    with patch("weasyprint.default_url_fetcher", side_effect=mock_fetcher):
+    seen_timeouts = []
+
+    def mock_open(self, request, data=None, timeout=None):
+        seen_timeouts.append(timeout)
+        raise TimeoutError("Simulated network timeout")
+
+    # Patch the network layer under WeasyPrint's URL fetcher (WeasyPrint >= 68 API).
+    with patch("urllib.request.OpenerDirector.open", mock_open):
         with pytest.raises(PdfGenerationError) as exc_info:
             autoinvo.generate_pdf(html, options)
-            
-        assert "timeout" in str(exc_info.value).lower() or "unexpected" in str(exc_info.value).lower()
+
+        assert seen_timeouts == [1]
 
 
 def test_multi_page_validation() -> None:
