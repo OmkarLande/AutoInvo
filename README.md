@@ -1,11 +1,13 @@
 # AutoInvo
 
+[![PyPI](https://img.shields.io/pypi/v/autoinvo)](https://pypi.org/project/autoinvo/)
+
 Invoice generation for Python. Import line items from CSV or Excel, map any column names to standard
 keys, fill one of three print-ready invoice templates, and get the PDF back as bytes. Everything runs
 in memory.
 
 > **Status: 0.1.0 (alpha).** Saving to disk and email delivery are planned for 1.2.0.
-> Using Node.js? See [AutoInvo.js](https://github.com/OmkarLande/AutoInvo.js).
+> Using Node.js? Install [`autoinvo` from npm](https://www.npmjs.com/package/autoinvo) ([source](https://github.com/OmkarLande/AutoInvo.js)).
 
 - [Install](#install)
 - [Quick start](#quick-start)
