@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "autoinvo"
-version = "0.1.0"
+version = "0.1.1"
 description = "Automated invoice generation: CSV/XLSX import, column mapping, Jinja2 invoice templates and in-memory PDF rendering."
 readme = "README.md"
 requires-python = ">=3.10"
