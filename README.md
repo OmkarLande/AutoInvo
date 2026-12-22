@@ -6,7 +6,7 @@ Invoice generation for Python. Import line items from CSV or Excel, map any colu
 keys, fill one of three print-ready invoice templates, and get the PDF back as bytes. Everything runs
 in memory.
 
-> **Status: 0.1.0 (alpha).** Saving to disk and email delivery are planned for 1.2.0.
+> **Status: 0.1.1 (alpha).** Saving to disk and email delivery are planned for 1.2.0.
 > Using Node.js? Install [`autoinvo` from npm](https://www.npmjs.com/package/autoinvo) ([source](https://github.com/OmkarLande/AutoInvo.js)).
 
 - [Install](#install)
@@ -57,7 +57,7 @@ with open("invoice.pdf", "wb") as f:
     f.write(pdf)
 ```
 
-A complete script that reads items from a CSV is in [examples/generate_invoice.py](examples/generate_invoice.py).
+A complete script that reads items from a CSV is in [examples/generate_invoice.py](https://github.com/OmkarLande/AutoInvo/blob/main/examples/generate_invoice.py).
 
 ## Importing data
 
@@ -136,7 +136,7 @@ If two columns map to the same key (for example "Qty" and "Quantity"), the impor
 | `modern` | Colored header, status badge, banking details. |
 | `corporate` | Formal layout with terms, warranty and tax IDs. |
 
-Every field each template reads is listed in [docs/templates.md](docs/templates.md). Amount fields must
+Every field each template reads is listed in [docs/templates.md](https://github.com/OmkarLande/AutoInvo/blob/main/docs/templates.md). Amount fields must
 be numbers (they are printed with two decimals), and AutoInvo does not calculate totals for you.
 
 To use your own Jinja2 template:
@@ -254,13 +254,13 @@ docs/          template reference
 
 ### Releasing
 
-Releases are published by the [veronica.yml](veronica.yml) pipeline on Veronica. Every push runs the
+Releases are published by the [veronica.yml](https://github.com/OmkarLande/AutoInvo/blob/main/veronica.yml) pipeline on Veronica. Every push runs the
 tests; the Publish stage uploads to PyPI only when the version is not on PyPI yet.
 
 1. Update `version` in `pyproject.toml`, `__version__` in `src/autoinvo/__init__.py` and
-   [CHANGELOG.md](CHANGELOG.md).
+   [CHANGELOG.md](https://github.com/OmkarLande/AutoInvo/blob/main/CHANGELOG.md).
 2. Merge to `main`. Veronica tests and publishes the new version.
-3. Tag it: `git tag v0.1.0 && git push origin v0.1.0`.
+3. Tag it: `git tag v0.1.1 && git push origin v0.1.1`.
 
 One-time setup: create a PyPI API token (scoped to this project after the first release) and add it to
 the Veronica project's environment as `PYPI_TOKEN`. Never commit it.
@@ -276,4 +276,4 @@ To publish by hand instead: `python -m build`, `twine check dist/*`, then `twine
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/OmkarLande/AutoInvo/blob/main/LICENSE)
