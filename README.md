@@ -6,7 +6,7 @@ Invoice generation for Python. Import line items from CSV or Excel, map any colu
 keys, fill one of three print-ready invoice templates, and get the PDF back as bytes. Everything runs
 in memory.
 
-> **Status: 0.1.1 (alpha).** Saving to disk and email delivery are planned for 1.2.0.
+> **Status: 0.1.2 (alpha).** Saving to disk and email delivery are planned for 1.2.0.
 > Using Node.js? Install [`autoinvo` from npm](https://www.npmjs.com/package/autoinvo) ([source](https://github.com/OmkarLande/AutoInvo.js)).
 
 - [Install](#install)
@@ -220,6 +220,7 @@ AutoInvo(import_service=ImportService(csv_importer=MyCsvReader()))
 - Template values are HTML-escaped, so customer data cannot inject markup into an invoice.
 - `generate_pdf(html)` renders the HTML you give it, including `<img>` and `<link>` URLs, which
   WeasyPrint fetches (also `file://` paths). Do not pass HTML from untrusted users without sanitizing it.
+- XLSX files that define XML entities (used to exhaust memory) are rejected.
 - Imported files are only read, never executed. XLSX formulas are not evaluated; their last saved
   values are used.
 
@@ -260,7 +261,7 @@ tests; the Publish stage uploads to PyPI only when the version is not on PyPI ye
 1. Update `version` in `pyproject.toml`, `__version__` in `src/autoinvo/__init__.py` and
    [CHANGELOG.md](https://github.com/OmkarLande/AutoInvo/blob/main/CHANGELOG.md).
 2. Merge to `main`. Veronica tests and publishes the new version.
-3. Tag it: `git tag v0.1.1 && git push origin v0.1.1`.
+3. Tag it: `git tag v0.1.2 && git push origin v0.1.2`.
 
 One-time setup: create a PyPI API token (scoped to this project after the first release) and add it to
 the Veronica project's environment as `PYPI_TOKEN`. Never commit it.

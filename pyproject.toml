@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=77.0.0", "wheel"]
+requires = ["setuptools>=84.1.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "autoinvo"
-version = "0.1.1"
+version = "0.1.2"
 description = "Automated invoice generation: CSV/XLSX import, column mapping, Jinja2 invoice templates and in-memory PDF rendering."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -25,9 +25,10 @@ classifiers = [
     "Topic :: Office/Business :: Financial :: Accounting",
 ]
 dependencies = [
-    "weasyprint>=68.0",
-    "jinja2>=3.0",
+    "weasyprint>=70.0",
+    "jinja2>=3.1.6",
     "openpyxl>=3.1",
+    "defusedxml>=0.7.1",  # openpyxl uses it, when installed, to reject malicious XML
 ]
 
 [project.urls]
@@ -37,10 +38,10 @@ Issues = "https://github.com/OmkarLande/AutoInvo/issues"
 
 [project.optional-dependencies]
 test = [
-    "pytest>=8.0.0",
+    "pytest>=9.0.3",
 ]
 dev = [
-    "pytest>=8.0.0",
+    "pytest>=9.0.3",
     "build>=1.2",
     "twine>=5.0",
 ]

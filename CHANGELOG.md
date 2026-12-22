@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2
+
+Security release. No API changes.
+
+- Raised the minimum `weasyprint` (70.0) and `jinja2` (3.1.6) versions to ones without known vulnerabilities.
+- Added `defusedxml`, so XLSX files with malicious XML are rejected on every Python build.
+
 ## 0.1.1
 
 - README: link to the npm package, PyPI version badge, and links that also work on PyPI. No code changes.
