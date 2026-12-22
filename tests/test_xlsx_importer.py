@@ -2,6 +2,7 @@
 
 import io
 import datetime
+import zipfile
 import pytest
 from pathlib import Path
 
@@ -177,3 +178,23 @@ def test_binary_io_input(importer: XlsxImporter, tmp_path: Path):
     data = io.BytesIO(path.read_bytes())
     result = importer.parse(data)
     assert result.row_count == 1
+
+
+def test_xml_entities_rejected(importer: XlsxImporter):
+    """Entity definitions are how "billion laughs" files exhaust memory; defusedxml blocks them all."""
+    wb = openpyxl.Workbook()
+    wb.active.append(["Item"])
+    original = io.BytesIO()
+    wb.save(original)
+
+    crafted = io.BytesIO()
+    with zipfile.ZipFile(original) as src, zipfile.ZipFile(crafted, "w") as dst:
+        for name in src.namelist():
+            data = src.read(name)
+            if name == "xl/worksheets/sheet1.xml":
+                xml = data.decode()
+                data = ('<!DOCTYPE x [<!ENTITY a "Item">]>' + xml[xml.index("<worksheet"):]).encode()
+            dst.writestr(name, data)
+
+    with pytest.raises(DataImportError, match="could not read worksheets"):
+        importer.parse(crafted.getvalue())
